@@ -153,18 +153,7 @@ main { min-width: 0; }
 /* introduction */
 .wrap:has(.hero) { grid-template-columns: var(--side) minmax(0, 1fr); }
 .hero { position: relative; min-height: min(640px, calc(100dvh - var(--top) - 72px)); display: flex; align-items: flex-end; overflow: hidden; }
-.hero-field { position: absolute; inset: 24px 32px 24px max(38%, 440px); }
-.hp { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fff; stroke-width: 1; }
-.hp path { vector-effect: non-scaling-stroke; }
-.hp-body { fill: var(--color-ink); stroke: var(--color-muted); }
-.hp-face { fill: var(--color-ink); stroke: #fff; }
-.hp-tick { stroke: var(--color-dim); }
-.hp-core { stroke: var(--color-light); stroke-linejoin: round; }
-.hp-part.is-on .hp-body, .hp-part.is-on .hp-tick { stroke: #fff; }
-.hp-lead { stroke: var(--color-line-hover); }
-.hp-dot { width: 4px; height: 4px; fill: #fff; stroke: none; }
-.hp-text { fill: var(--color-muted); stroke: none; font: 400 var(--fs, 14px) var(--font-mono); dominant-baseline: central; }
-.hp-text.is-on { fill: #fff; }
+.hero-field { position: absolute; inset: 0; }
 .hero-copy { position: relative; padding: 48px; max-width: 480px; }
 .hero h1 { font-size: 60px; line-height: 1.05; }
 .hero p { margin-top: 20px; max-width: 380px; font-size: 16px; }
@@ -228,7 +217,6 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 1100px) {
   .hero h1 { font-size: 48px; }
   .hero-copy { max-width: 372px; padding-right: 0; }
-  .hero-field { left: 384px; right: 20px; }
 }
 @media (max-width: 860px) {
   .wrap, .wrap:has(.hero) { grid-template-columns: minmax(0, 1fr); }
@@ -253,8 +241,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .spec { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .levels { gap: 16px; }
   .pager a { padding: 20px 20px 32px; }
-  .hero { display: block; min-height: 0; }
-  .hero-field { position: relative; inset: auto; height: 380px; margin: 20px 20px 0; }
+  .hero { min-height: min(660px, calc(100dvh - var(--top) - 40px)); }
   .hero-copy { max-width: none; padding: 32px 20px 40px; }
   .hero h1 { font-size: 44px; }
   .sheet > h2 { padding: 48px 20px 28px; font-size: 26px; line-height: 34px; }

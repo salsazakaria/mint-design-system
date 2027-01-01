@@ -6,10 +6,11 @@
    breaks up into loose pixels at the other. Patches fade in, pass over a fixed
    grid and fade out, and a new one appears where there is room.
 
-   Pixels come in four sizes, each with its own gray: dim, muted, light, white.
-   Patches stop at light. Only the middle of the cursor reaches white.
+   Pixels come in three sizes, each with its own gray: dim, muted, light.
+   Nothing reaches full white, so the text on top stays the brightest thing.
 
-   The cursor is a round patch with a short trail. A click sends out one
+   The cursor is one more patch. It floats after the pointer, stretches a
+   little with speed and keeps its loose end behind it. A click sends out one
    sparse ring. Pauses off screen and in hidden tabs. With reduced motion it
    draws one still frame.
 
@@ -25,8 +26,8 @@
 
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // from, size as a share of the cell, color token
-  const STEPS = [[0.07, 0.2, '--color-dim', '#5c5c5c'], [0.2, 0.4, '--color-muted', '#858585'], [0.42, 0.6, '--color-light', '#d9d9d9'], [0.7, 0.8, '--color-white', '#ffffff']];
-  const TRAIL = 3.4;                    // how fast the cursor trail shrinks
+  const STEPS = [[0.07, 0.2, '--color-dim', '#5c5c5c'], [0.2, 0.4, '--color-muted', '#858585'], [0.42, 0.6, '--color-light', '#d9d9d9']];
+  const TRAIL = 4.2;                    // how fast the cursor trail shrinks
   const hash = (i) => { let x = (i * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967295; };
   const h2 = (x, y) => hash((x * 73856093) ^ (y * 19349663));
   function noise(x, y) {
@@ -49,6 +50,7 @@
     let w = 0, h = 0, dpr = 1, cell = 10, cols = 0, rows = 0;
     let energy, patch, room;                   // room: how bright each pixel may get (less behind text)
     let patches = [], rings = [], clock = 0, last = 0, raf = 0, visible = false;
+    const cursor = { x: 0, y: 0, long: 13, wide: 8, turn: -0.25, flip: -0.9, age: 0, seed: 42, airy: 0.12 };
     const pointer = { x: 0, y: 0, sx: 0, sy: 0, on: false, power: 0 };
 
     /* Try a few spots and keep the one with the most space around it. */
@@ -57,7 +59,7 @@
       let best = null, most = -1e9;
       for (let k = 0; k < 14; k++) {
         const x = rand(cols * 0.1, cols * 0.9), y = rand(rows * 0.14, rows * 0.86);
-        let space = Math.min(...patches.map((q) => Math.hypot(q.x - x, (q.y - y) * 1.4)), cols * 0.6);
+        let space = Math.min(...(pointer.on ? [...patches, cursor] : patches).map((q) => Math.hypot(q.x - x, (q.y - y) * 1.4)), cols * 0.6);
         space -= (1 - room[Math.floor(y) * cols + Math.floor(x)]) * cols * 0.5;
         if (space > most) { most = space; best = [x, y]; }
       }
@@ -75,8 +77,7 @@
       if (v > to[i]) to[i] = v;
     };
 
-    function drawPatch(p) {
-      const t = p.age / p.life, fade = Math.pow(Math.sin(Math.PI * clamp(t)), 0.7) * p.power;
+    function drawPatch(p, fade, to = patch, strength = 1) {
       const c = Math.cos(p.turn), s = Math.sin(p.turn), reach = Math.ceil(p.long * 1.15);
       const x0 = Math.round(p.x), y0 = Math.round(p.y);
       for (let y = y0 - reach; y <= y0 + reach; y++) for (let x = x0 - reach; x <= x0 + reach; x++) {
@@ -85,10 +86,10 @@
         const edge = noise(x * 0.16 + p.seed, y * 0.2 + p.age * 0.22) * 0.42;     // uneven, slowly changing outline
         const d = Math.hypot(u, v) + edge;
         if (d >= 1) continue;
-        const loose = clamp(0.5 + u * p.flip * 1.5);                              // 0: rows, 1: scattered
+        const loose = clamp(0.5 + u * p.flip * 1.5 + (p.airy || 0));                              // 0: rows, 1: scattered
         if (loose < 0.45) { if ((y + p.seed) % 2) continue; }                     // leave every other row out
         else if ((x + y + p.seed) % 2 || h2(x + p.seed, y) < 0.08 + loose * 0.42) continue;
-        light(x, y, Math.min(0.68, (1 - d) * 1.6 * fade * (1 - loose * 0.25) * (0.75 + 0.5 * h2(x, y + p.seed))), patch);
+        light(x, y, Math.min(0.68, (1 - d) * 1.6 * fade * (1 - loose * 0.25) * (0.75 + 0.5 * h2(x, y + p.seed))) * strength, to);
       }
     }
 
@@ -102,7 +103,13 @@
       if (!patches.length) for (let k = 0; k < want; k++) patches.push(spawn(1.4 + k * 3));     // staggered, so they never change together
       // the next one starts while the last is on its way out, so it is never empty
       while (patches.filter((p) => p.age < p.life * 0.82).length < want) patches.push(spawn());
-      for (const p of patches) { p.age += dt; p.x += p.dx * dt; p.y += p.dy * dt; drawPatch(p); }
+      for (const p of patches) {
+        p.age += dt; p.x += p.dx * dt; p.y += p.dy * dt;
+        // patches near the cursor step back, so there is always space around it
+        const near = pointer.power * (1 - clamp((Math.hypot(p.x - cursor.x, (p.y - cursor.y) * 1.3) - 16) / 16));
+        p.give = (p.give ?? near) + (near - (p.give ?? near)) * (1 - Math.exp(-2.5 * dt));
+        drawPatch(p, Math.pow(Math.sin(Math.PI * clamp(p.age / p.life)), 0.7) * p.power * (1 - p.give * 0.85));
+      }
       patches = patches.filter((p) => p.age < p.life);
 
       for (const q of rings) {
@@ -110,25 +117,28 @@
         const t = q.age / 1.1, r = (1 - Math.pow(1 - clamp(t), 2)) * 24, n = Math.ceil(r + 2);
         for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
           const d = Math.abs(Math.hypot(x, y) - r);
-          if (d < 1.6 && !((x + y + q.x + q.y) % 2)) light(q.x + x, q.y + y, (1 - d / 1.6) * (1 - t) * 0.85, patch);
+          if (d < 2.4 && !((x + y + q.x + q.y) % 2) && h2(q.x + x, q.y + y) > 0.38) light(q.x + x, q.y + y, (1 - d / 2.4) * (1 - t) * 0.6, patch);
         }
       }
       rings = rings.filter((q) => q.age < 1.1);
 
-      // the cursor: a round patch that eases after the pointer
-      pointer.power += ((pointer.on ? 1 : 0) - pointer.power) * (1 - Math.exp(-9 * dt));
-      const ease = 1 - Math.exp(-13 * dt), px = pointer.sx, py = pointer.sy;
+      // the cursor: the same kind of patch, floating after the pointer
+      pointer.power += ((pointer.on ? 1 : 0) - pointer.power) * (1 - Math.exp(-4 * dt));
+      const ease = 1 - Math.exp(-6.5 * dt), px = pointer.sx, py = pointer.sy;
       pointer.sx += (pointer.x - px) * ease; pointer.sy += (pointer.y - py) * ease;
-      if (pointer.power > 0.05) {
-        const R = (w < 640 ? 4.4 : 5.4) * pointer.power;
-        const dist = Math.hypot(pointer.sx - px, pointer.sy - py) / cell, n = Math.max(1, Math.ceil(dist / 2));
-        for (let k = 1; k <= n; k++) {
-          const cx = (px + (pointer.sx - px) * k / n) / cell - 0.5, cy = (py + (pointer.sy - py) * k / n) / cell - 0.5;
-          for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) {
-            const d = Math.hypot(x - cx, y - cy) / R;
-            if (d < 1) light(x, y, Math.min(0.78, (1 - d) * 1.15));
-          }
+      if (pointer.power > 0.03) {
+        const vx = (pointer.sx - px) / cell / dt, vy = (pointer.sy - py) / cell / dt, speed = Math.hypot(vx, vy);
+        const soft = 1 - Math.exp(-3.5 * dt), small = w < 640 ? 0.75 : 1;
+        cursor.age += dt;
+        cursor.x = pointer.sx / cell - 0.5; cursor.y = pointer.sy / cell - 0.5;
+        if (speed > 2) {                  // lean into the movement, loose end behind
+          cursor.flip += ((vx < 0 ? 1 : -1) * Math.min(1, Math.abs(vx) / 12) - cursor.flip) * soft;
+          cursor.turn += (Math.max(-0.6, Math.min(0.6, Math.atan2(vy, Math.abs(vx) + 4) * (vx < 0 ? -1 : 1))) - cursor.turn) * soft;
         }
+        cursor.long += ((13 + Math.min(7, speed * 0.12)) * small - cursor.long) * soft;
+        cursor.wide = cursor.long * 0.6;
+        drawPatch(cursor, pointer.power * 0.72);
+        drawPatch(cursor, pointer.power * 0.72, energy, 0.6);          // what it leaves behind
       }
     }
 
@@ -139,7 +149,7 @@
       for (let i = 0; i < energy.length; i++) {
         const e = Math.max(energy[i], patch[i]);
         if (e < STEPS[0][0]) continue;
-        let k = 3; while (e < STEPS[k][0]) k--;
+        let k = STEPS.length - 1; while (e < STEPS[k][0]) k--;
         on[k].push(i);
       }
       on.forEach((list, k) => {

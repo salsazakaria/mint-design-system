@@ -110,7 +110,7 @@ const groups = Object.keys(dir).map((g) => [g, pages.filter((p) => p.group === g
 const sidebar = (cur) => `<nav class="side" id="side" aria-label="Design system"><div class="side-in"><ul><li><a class="dash-nav-item" href="/"${cur === '/' ? ' aria-current="page"' : ''}>Introduction</a></li>${groups[0][1].map((p) => item(p, cur)).join('')}</ul>${groups.slice(1).map(([g, ps]) => `<h2>${g}</h2><ul>${ps.map((p) => item(p, cur)).join('')}</ul>`).join('')}</div></nav>`;
 const item = (p, cur) => `<li><a class="dash-nav-item" href="${p.url}"${cur === p.url ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
 
-const WORD = fs.readFileSync('src/brand/mint-logo-white.svg', 'utf8').replace(/width="\d+" height="\d+"/, 'height="28" role="img" aria-label="Mint"');
+const MARK = fs.readFileSync('src/brand/mint-mark-white.svg', 'utf8').replace(/width="\d+" height="\d+"/, 'width="28" height="28" aria-hidden="true"');
 const searchIndex = pages.flatMap((p) => [{ t: p.title, g: p.group, u: p.url, d: p.lead }, ...p.sections.map((s) => ({ t: s.h, g: p.title, u: `${p.url}#${id(s.h)}`, s: 1 }))]);
 
 function shell({ title, desc, url, body, toc = '' }) {
@@ -138,9 +138,9 @@ ${[['dither', 'data-dither'], ['dot-icons', 'data-dot-icon'], ['m-field', 'data-
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
 <button class="top-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side">${i('menu')}</button>
-<a class="top-logo" href="/">${WORD}<span>Vertex</span></a>
+<a class="top-logo" href="/">${MARK}<span>Vertex design system</span></a>
 <button class="top-search" type="button" data-search aria-label="Search">${i('search')}<span>Search</span><kbd>Ctrl K</kbd></button>
-<div class="top-links"><a href="/design.md">design.md</a><a href="${REPO}">GitHub</a><a href="https://mint.gg">mint.gg</a></div>
+<div class="top-links"><a href="${REPO}">GitHub</a><a href="/design.md">design.md</a></div>
 </header>
 <div class="wrap">
 ${sidebar(url)}

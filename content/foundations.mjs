@@ -166,7 +166,7 @@ ${BASE}/foundations/colors.md` },
       { h: 'About Mint', p: 'For articles and listings.', lang: 'text', code: `Mint turns text and photos into production-ready 3D models, with clean topology, true scale and named parts, ready for Blender, Unity, Unreal and 3D printing. Build in the browser, or from Claude and ChatGPT through Mint’s MCP server. Mint also offers a free library of more than 9,000 CC0 3D models.`, wrap: true },
     ] },
 
-  { slug: 'film', group: 'Brand', title: 'Film', lead: 'Everything changes. The mark holds still.',
+  { slug: 'film', group: 'Brand', title: 'Film', lead: 'Mint in seven seconds.',
     sections: [
       { h: 'Match cut', p: 'Quick scenes from Mint’s world, cut so the mark never leaves the center. It starts muted. Turn the sound on to watch it from the top.', raw: `<div class="film" data-film>
 <video src="/brand/film/mint-match-cut-web.mp4" poster="/brand/film/poster.jpg" width="1920" height="1080" muted loop playsinline preload="metadata" aria-label="Brand film: the Mint mark stays in the center while scenes change around it, then turns red and becomes the logo"></video>

@@ -4,7 +4,7 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const outBack = (t) => 1 + 2.1 * Math.pow(t - 1, 3) + 1.1 * Math.pow(t - 1, 2);
+  const outExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
   const seen = (el, on, off) => {
     let inView = false;
     const run = () => (inView && !document.hidden ? on() : off());
@@ -30,81 +30,94 @@
     seen(root, () => { stop(); play(); }, stop);
   });
 
-  /* ---------- pixel canvas shared by the other two ---------- */
-  const GRAYS = ['#3a3a3a', '#5c5c5c', '#858585', '#d9d9d9', '#ffffff'];
-  function pixels(root, CELL, draw) {
+  /* ---------- line canvas shared by the other two ---------- */
+  const TAU = Math.PI * 2;
+  function lines(root, still, draw) {
     const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'display:block;width:100%;height:100%';
     root.append(canvas);
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, cols = 0, rows = 0, ox = 0, t = 0, last = 0, raf = 0;
-    const dot = (x, y, size, gray) => { ctx.fillStyle = GRAYS[gray]; ctx.fillRect(ox + Math.round(x) * CELL + (CELL - size) / 2, Math.round(y) * CELL + (CELL - size) / 2, size, size); };
-    const paint = () => { ctx.clearRect(0, 0, w, h); draw({ ctx, dot, cols, rows, CELL, ox, t }); };
+    let w = 0, h = 0, t = 0, last = 0, raf = 0;
+    const paint = () => { ctx.clearRect(0, 0, w, h); ctx.lineJoin = ctx.lineCap = 'round'; draw(ctx, w, h, t); };
     const resize = () => {
       const r = root.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
       if (!r.width) return;
-      w = r.width; h = r.height; cols = Math.floor(w / CELL); rows = Math.floor(h / CELL); ox = (w - cols * CELL) / 2;
-      canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); canvas.style.cssText = 'display:block;width:100%;height:100%';
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
       ctx.setTransform(d, 0, 0, d, 0, 0);
       paint();
     };
     const frame = (now) => { t += Math.min(0.05, (now - last) / 1000); last = now; paint(); raf = requestAnimationFrame(frame); };
     new ResizeObserver(resize).observe(root);
-    if (REDUCED) t = 2.6;
+    if (REDUCED) t = still;
     else seen(root, () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); }, () => cancelAnimationFrame(raf));
   }
-
-  /* ---------- Materials: four surfaces lift apart, rounder and lighter as they rise ---------- */
-  const N = 21;                                          // pixels along one side
-  const SHEETS = [{ r: 0, gray: 0 }, { r: 3, gray: 1 }, { r: 6, gray: 2 }, { r: 10, gray: 3 }];
-  const inside = (u, v, r, n = N) => {                   // rounded square
-    const x = Math.max(r - u, u - (n - 1 - r), 0), y = Math.max(r - v, v - (n - 1 - r), 0);
-    return u >= 0 && v >= 0 && u < n && v < n && x * x + y * y <= (r + 0.35) * (r + 0.35);
+  const stroke = (ctx, pts, color, width = 1, close) => {
+    ctx.beginPath(); pts.forEach((p, k) => (k ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+    if (close) ctx.closePath();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   };
-  document.querySelectorAll('[data-tile-materials]').forEach((root) => pixels(root, 3, ({ ctx, dot, cols, rows, CELL, ox, t }) => {
-    const cycle = (t % 6.4) / 6.4;
-    const cx = Math.round(cols / 2), base = rows / 2;
+  const white = (a) => `rgba(255,255,255,${a})`;
+
+  /* ---------- Materials: four thin sheets slide apart, from flat and square to round and floating ---------- */
+  const rounded = (r, n = 10) => {                       // rounded square, -1..1, as points
+    const out = [], c = 1 - r;
+    for (const [x, y, a] of [[c, c, 0], [-c, c, 1], [-c, -c, 2], [c, -c, 3]]) for (let k = 0; k <= n; k++) { const q = (a + k / n) * Math.PI / 2; out.push([x + Math.cos(q) * r, y + Math.sin(q) * r]); }
+    return out;
+  };
+  const edgeAt = (r, v) => { const c = 1 - r, o = Math.abs(v) - c; return o <= 0 ? 1 : c + Math.sqrt(Math.max(0, r * r - o * o)); };
+  const SHEETS = [{ r: 0.001, line: 0.34, grid: 7 }, { r: 0.22, line: 0.5, rows: 7 }, { r: 0.5, line: 0.72, hatch: 11 }, { r: 1, line: 1, rings: 4 }];
+  document.querySelectorAll('[data-tile-materials]').forEach((root) => lines(root, 3, (ctx, w, h, t) => {
+    const c = t % 7.2, S = Math.min(w * 0.2, h * 0.3), turn = Math.PI / 4 + Math.sin(t * 0.42) * 0.2, cs = Math.cos(turn), sn = Math.sin(turn);
+    const at = (x, y, z) => [w / 2 + (x * cs - y * sn) * S, h / 2 + (x * sn + y * cs) * S * 0.46 - z];
+    const open = SHEETS.map((_, k) => outExpo(clamp((c - 0.3 - k * 0.09) / 1.5)) * (1 - inOut(clamp((c - 5.2 - (3 - k) * 0.07) / 1.1))));
+    const z = open.map((o, k) => (k - 1.5) * (h * 0.028 + o * h * 0.147));
+    // the guides the sheets travel along
+    for (const [x, y] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+      ctx.setLineDash([2, 4]); stroke(ctx, [at(x * 0.7, y * 0.7, z[0]), at(x * 0.7, y * 0.7, z[3])], white(0.22 * open[3])); ctx.setLineDash([]);
+    }
     SHEETS.forEach((s, k) => {
-      const delay = k * 0.03, up = clamp((cycle - delay - 0.04) / 0.2), down = clamp((cycle + delay * -1 - 0.64) / 0.18);
-      const open = (up < 1 ? outBack(up) : 1) * (1 - inOut(down));
-      const lift = Math.round((k - 1.5) * (1.6 + open * 8.4));
-      const y0 = base - lift - (N - 1) / 2;
-      // solid ink under the sheet, so it hides what is below
-      ctx.fillStyle = '#090909';
-      for (let u = 0; u < N; u++) for (let v = 0; v < N; v++) if (inside(u, v, s.r)) ctx.fillRect(ox + (cx + u - v - 1) * CELL, Math.round(y0 + (u + v) / 2 - 0.5) * CELL, CELL * 3, CELL * 2);
-      for (let u = 0; u < N; u++) for (let v = 0; v < N; v++) {
-        if (!inside(u, v, s.r)) continue;
-        const edge = !inside(u - 1, v, s.r) || !inside(u + 1, v, s.r) || !inside(u, v - 1, s.r) || !inside(u, v + 1, s.r);
-        if (edge) dot(cx + u - v, y0 + (u + v) / 2, 2, Math.min(4, s.gray + 1));
-        else if (k === 3 ? true : (u % 2 === 0 && v % 2 === 0)) dot(cx + u - v, y0 + (u + v) / 2, k === 3 ? 2 : 1, s.gray);
-      }
+      const shape = rounded(s.r), flat = shape.map(([x, y]) => at(x, y, z[k])), thick = 3;
+      ctx.beginPath(); flat.forEach((p, n) => (n ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath();
+      ctx.fillStyle = 'rgba(9,9,9,0.86)'; ctx.fill();
+      // what each surface is made of
+      const fine = white(0.1 + k * 0.05);
+      const span = (v, across) => { const e = edgeAt(s.r, v) * 0.86; stroke(ctx, across ? [at(-e, v, z[k]), at(e, v, z[k])] : [at(v, -e, z[k]), at(v, e, z[k])], fine); };
+      if (s.grid) for (let n = 1; n < s.grid; n++) { const v = -1 + (2 * n) / s.grid; span(v * 0.9, true); span(v * 0.9, false); }
+      if (s.rows) for (let n = 1; n < s.rows; n++) span((-1 + (2 * n) / s.rows) * 0.9, true);
+      if (s.hatch) for (let n = 1; n < s.hatch * 1.6; n++) { const v = -1 + (2 * n) / (s.hatch * 1.6); span(v * 0.9, false); }
+      if (s.rings) for (let n = 1; n < s.rings; n++) stroke(ctx, rounded(1).map(([x, y]) => at(x * n / s.rings, y * n / s.rings, z[k])), fine, 1, true);
+      // the near side shows the sheet has an edge
+      const low = flat.filter((p, n) => n % 1 === 0).map(([x, y]) => [x, y + thick]);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); flat.forEach((p, n) => (n ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.clip('evenodd');
+      stroke(ctx, low, white(s.line * 0.4), 1, true); ctx.restore();
+      stroke(ctx, flat, white(s.line), 1.1, true);
     });
+    // a glint runs round the top sheet
+    const top = [], g = (t * 0.16) % 1;
+    for (let n = 0; n <= 16; n++) { const a = (g + n / 130) * TAU; top.push(at(Math.cos(a), Math.sin(a), z[3])); }
+    stroke(ctx, top, '#fff', 2.2);
   }));
 
-  /* ---------- Motion: a pixel ball bounces to rest, leaving one mark per beat ---------- */
-  const ARCS = [[0.0, 0.34, 1], [0.34, 0.6, 0.56], [0.6, 0.78, 0.28], [0.78, 0.9, 0.1]];   // from, to, height
-  const path = (p) => {
-    const a = ARCS.find(([, to]) => p < to);
-    if (!a) return { y: 0, hit: 0 };
-    const u = (p - a[0]) / (a[1] - a[0]);
-    return { y: 4 * u * (1 - u) * a[2], hit: Math.max(0, 1 - Math.min(u, 1 - u) * 9) * a[2] };
-  };
-  document.querySelectorAll('[data-tile-motion]').forEach((root) => pixels(root, 4, ({ dot, cols, rows, t }) => {
-    const R = 5, LOOP = 4.6, now = t % LOOP, p = clamp((now - 0.25) / 2.7), gone = clamp((now - 3.9) / 0.6);
-    const span = Math.min(cols - 16, 62), x0 = Math.round((cols - span) / 2), floor = rows - 9, high = rows - 9 - R * 2 - 6;
-    const pos = (q) => { const b = path(q); return { x: x0 + R + (span - R * 2) * q, y: floor - 1 - R - b.y * high, hit: b.hit }; };
-    for (let x = x0; x <= x0 + span; x++) if (x % 2 === 0) dot(x, floor, 2, 0);
-    for (let q = 0; q < p - 0.02; q += 0.026) {           // marks are evenly timed, so their spacing shows the speed
-      const m = pos(q), age = clamp((p - q) * 1.6);
-      if (gone < q + 0.02) dot(m.x, m.y, age > 0.75 ? 2 : 3, age > 0.5 ? 1 : 2);
+  /* ---------- Motion: a hand sweeps round, leaving one line per beat. Wide gaps are fast, tight ones slow ---------- */
+  const RAYS = 34, sweep = (p) => 1 - Math.pow(1 - p, 2.7);
+  document.querySelectorAll('[data-tile-motion]').forEach((root) => lines(root, 3, (ctx, w, h, t) => {
+    const c = t % 6, R = Math.min(w * 0.38, h * 0.68), x0 = w / 2, y0 = h * 0.84;
+    const at = (r, a) => [x0 - Math.cos(a * Math.PI) * r, y0 - Math.sin(a * Math.PI) * r];
+    const arc = (r, from, to, color, width) => { const pts = []; for (let n = 0; n <= 60; n++) pts.push(at(r, from + (to - from) * n / 60)); stroke(ctx, pts, color, width); };
+    const p = clamp((c - 0.3) / 2.2), out = clamp((c - 4.5) / 1.2);
+    // the scale it moves over
+    for (let n = 0; n <= 36; n++) stroke(ctx, [at(R, n / 36), at(R + (n % 6 ? 4 : 8), n / 36)], white(n % 6 ? 0.2 : 0.42));
+    arc(R * 0.2, 0, 1, white(0.24));
+    for (let n = 0; n <= RAYS; n++) {
+      const q = n / RAYS, born = clamp((p - q) * 9), gone = inOut(clamp(out * 1.9 - q * 0.9));
+      if (!born || gone >= 1) continue;
+      const a = sweep(q), from = R * (0.2 + 0.72 * gone), to = R * (0.2 + 0.72 * outExpo(born));
+      if (to > from) stroke(ctx, [at(from, a), at(to, a)], white(0.2 + 0.4 * q), 1);
     }
-    const b = pos(p), squash = 1 - b.hit * 0.3, wide = 1 + b.hit * 0.22;
-    const cy = b.y + R * (1 - squash);
-    for (let y = -R - 1; y <= R + 1; y++) for (let x = -R - 2; x <= R + 2; x++) {
-      const nx = x / (R * wide), ny = y / (R * squash), d = nx * nx + ny * ny;
-      if (d > 1.06) continue;
-      if (gone > 0 && ((x * 7 + y * 13 + 200) % 11) / 11 < gone * 1.1) continue;     // breaks up before the next round
-      const lit = clamp(0.25 + (-nx * 0.5 - ny * 0.62 + Math.sqrt(Math.max(0, 1 - d)) * 0.62));
-      dot(Math.round(b.x) + x, Math.round(cy) + y, lit > 0.72 ? 3 : lit > 0.4 ? 3 : 2, lit > 0.86 ? 4 : lit > 0.55 ? 3 : lit > 0.3 ? 2 : 1);
-    }
+    const head = sweep(p) * (1 - inOut(out)), tip = at(R * 0.92, head);
+    arc(R * 0.92, out ? 0 : 0, head, white(0.5), 1);
+    stroke(ctx, [at(R * 0.2, head), tip], '#fff', 1.5);
+    ctx.beginPath(); ctx.arc(...tip, 4, 0, TAU); ctx.fillStyle = '#090909'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
   }));
 })();

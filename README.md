@@ -19,6 +19,7 @@ For agents: [design.md](https://mint-design-system.netlify.app/design.md), the w
 | Foundations, brand and start pages | `content/foundations.mjs` |
 | Icons | `content/icons.mjs` |
 | The look of the documentation site | `docs/docs.css` |
+| The introduction hero | `docs/hero.js` |
 
 Then run `npm run dev` and open http://localhost:4173. There is nothing to install. `site/` is generated, so never edit it.
 
@@ -41,3 +42,5 @@ Vertex differs from mint-v3 in these places:
 | `m-field.js` | Scattered until hovered | Also accepts `data-m-field-formed` | Lets the mark rest whole |
 
 Geist and Geist Mono are licensed under the SIL Open Font License (`src/fonts/OFL.txt`).
+
+The introduction hero uses [anime.js](https://animejs.com), MIT licensed, trimmed to the functions it needs (`docs/vendor`). Only that page loads it. Vertex itself has no dependencies.

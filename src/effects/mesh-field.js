@@ -10,6 +10,8 @@
    draws one still shape.
 
    Usage:  <div data-mesh-field></div>   (fills its box)
+   Each shape is measured through a full turn and sized to its box, so it is
+   never cropped. Small boxes get finer pixels and a simpler mesh.
    Optional:
      data-shapes  names in order, default "cube sphere ring chair"
      data-hold    seconds each shape stays, default 7
@@ -18,8 +20,6 @@
   'use strict';
 
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const CELL = 4;                       // pixel grid, px
-  const DOT = 2;                        // edge pixel, px
   const MORPH = 2.2;                    // seconds to rebuild
   const TILT = -0.42;                   // looking slightly down
   const LEVELS = ['#2a2a2a', '#5c5c5c', '#a3a3a3', '#ffffff'];
@@ -60,21 +60,22 @@
     return out;
   };
 
+  // c: how much coarser the mesh is (1 = full detail)
   const SHAPES = {
-    cube: () => build(box(0, 0, 0, 1.24, 1.24, 1.24, 0.31)),
+    cube: (c) => build(box(0, 0, 0, 1.24, 1.24, 1.24, 0.31 * c)),
     // a cube blown up into a ball, so every face stays a quad
-    sphere: () => build(box(0, 0, 0, 2, 2, 2, 0.4).map((q) => ({ ...q, f: (u, v) => {
+    sphere: (c) => build(box(0, 0, 0, 2, 2, 2, 0.4 * c).map((q) => ({ ...q, f: (u, v) => {
       const { p } = q.f(u, v), n = unit(p.map((c) => Math.tan(c * Math.PI / 4)));
       return { p: n.map((c) => c * 0.96), n };
     } }))),
-    ring: () => build([{ nu: 24, nv: 10, f: (u, v) => {
+    ring: (c) => build([{ nu: Math.round(24 / c), nv: Math.round(10 / c), f: (u, v) => {
       const a = u * Math.PI * 2, b = v * Math.PI * 2, n = [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)];
       return { p: [Math.cos(a) * 0.74 + n[0] * 0.32, n[1] * 0.32, Math.sin(a) * 0.74 + n[2] * 0.32], n };
     } }]),
-    chair: () => build([
-      ...box(0, -0.08, 0, 1.04, 0.16, 1.0, 0.25),
-      ...box(0, 0.5, -0.43, 1.04, 1.0, 0.14, 0.25, 0.16),
-      ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([x, z]) => box(x * 0.44, -0.56, z * 0.42, 0.12, 0.8, 0.12, 0.27)),
+    chair: (c) => build([
+      ...box(0, -0.08, 0, 1.04, 0.16, 1.0, 0.25 * c),
+      ...box(0, 0.5, -0.43, 1.04, 1.0, 0.14, 0.25 * c, 0.16),
+      ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([x, z]) => box(x * 0.44, -0.56, z * 0.42, 0.12, 0.8, 0.12, 0.27 * c)),
     ]),
   };
 
@@ -93,7 +94,21 @@
       const t = clamp((d - run) / len[e]), [a, b] = mesh.edges[e];
       put(a.p.map((c, j) => c + (b.p[j] - c) * t), unit(a.n.map((c, j) => c + (b.n[j] - c) * t)), 0);
     }
-    return { P, N, big };
+    return { P, N, big, ...measure(mesh) };
+  }
+
+  const ct = Math.cos(TILT), st = Math.sin(TILT);
+  /* The box a mesh needs on screen through one full turn, in units of its scale. */
+  function measure(mesh) {
+    let ex = 0, up = -9, down = 9;
+    for (let a = 0; a < 48; a++) {
+      const c = Math.cos(a / 48 * 6.2832), s = Math.sin(a / 48 * 6.2832);
+      for (const { p: [x, y, z] } of mesh.verts) {
+        const x1 = x * c + z * s, z1 = z * c - x * s, y1 = y * ct + z1 * st, k = 4.2 / (4.2 - (z1 * ct - y * st));
+        ex = Math.max(ex, Math.abs(x1 * k)); up = Math.max(up, y1 * k); down = Math.min(down, y1 * k);
+      }
+    }
+    return { ex, up, down };
   }
 
   function field(root) {
@@ -104,14 +119,14 @@
     root.append(canvas);
     const ctx = canvas.getContext('2d');
 
-    let w = 0, h = 0, dpr = 1, R = 0, n = 0, shapes = [], from, to, at = 0;
+    let w = 0, h = 0, dpr = 1, R = 0, CELL = 4, DOT = 2, coarse = 1, edge = 20, n = 0, shapes = [], from, to, at = 0;
     let off, vel, dust = [];
     let clock = 0, started = 0, last = 0, raf = 0, visible = false;
     const pointer = { x: 0, y: 0, on: false };
 
     function cloud() {                    // where the pixels come from on load
-      const c = { P: new Float32Array(n * 3), N: new Float32Array(n * 3), big: new Uint8Array(n) };
-      for (let i = 0; i < n * 3; i++) c.P[i] = (hash(i + 11) - 0.5) * 2.5;
+      const c = { P: new Float32Array(n * 3), N: new Float32Array(n * 3), big: new Uint8Array(n), R, mid: 0 };
+      for (let i = 0; i < n * 3; i++) c.P[i] = (hash(i + 11) - 0.5) * (coarse > 1 ? 1.7 : 2.5);
       return c;
     }
 
@@ -122,15 +137,22 @@
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       R = Math.min(w * 0.37, h * 0.4, 330);
-      const want = Math.round(Math.max(1800, Math.min(5600, R * 19)));
-      if (want !== n) {
+      const small = Math.min(w, h) < 300;
+      CELL = small ? 3 : 4; DOT = small ? 1.5 : 2; edge = small ? 14 : 24;
+      const want = Math.round(Math.max(700, Math.min(5600, R * (small ? 14 : 19))));
+      if (want !== n || coarse !== (small ? 1.6 : 1)) {
+        coarse = small ? 1.6 : 1;
         const first = !n;
         n = want;
-        shapes = names.map((s) => sample(SHAPES[s](), n));
+        shapes = names.map((s) => sample(SHAPES[s](coarse), n));
         off = new Float32Array(n * 2); vel = new Float32Array(n * 2);
         to = shapes[at];
         from = first && !REDUCED ? cloud() : to;
         if (first) started = clock;
+      }
+      for (const m of shapes) {           // largest scale that keeps the whole turn inside the box
+        m.R = Math.min((w / 2 - edge) / m.ex, (h - edge * 2) / (m.up - m.down), 330);
+        m.mid = (m.up + m.down) / 2;
       }
       dust = Array.from({ length: Math.round(w * h / 5200) }, (_, i) => [Math.floor(hash(i * 2 + 1) * w / CELL) * CELL, Math.floor(hash(i * 2 + 2) * h / CELL) * CELL, hash(i + 90)]);
       draw(0);
@@ -146,26 +168,27 @@
       const layers = [[], [], [], []];
       for (const [x, y, s] of dust) if (Math.sin(clock * 0.5 + s * 6.28) > -0.4) layers[0].push(x, y, DOT);
 
-      const yaw = 0.62 + clock * 0.22, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(TILT), st = Math.sin(TILT);
+      const yaw = 0.62 + clock * 0.22, cy = Math.cos(yaw), sy = Math.sin(yaw);
       const age = (clock - started) / MORPH, moving = age < 1.5 && from !== to;
-      const A = from, B = to, push = Math.max(70, R * 0.42), k = Math.min(dt, 0.033) * 60;
+      const A = from, B = to, push = Math.max(36, R * 0.42), k = Math.min(dt, 0.033) * 60;
 
       for (let i = 0; i < n; i++) {
         const j = i * 3, q = i * 2, s = hash(i + 5);
-        let x = B.P[j], y = B.P[j + 1], z = B.P[j + 2], nx = B.N[j], ny = B.N[j + 1], nz = B.N[j + 2], big = B.big[i], loose = 0;
+        let x = B.P[j], y = B.P[j + 1], z = B.P[j + 2], nx = B.N[j], ny = B.N[j + 1], nz = B.N[j + 2], big = B.big[i], loose = 0, scale = B.R, mid = B.mid;
         if (moving) {
           const t = ease(clamp(age * 1.5 - s * 0.5)), u = 1 - t;
           loose = Math.sin(t * Math.PI);
-          const a = s * 6.28 + y, d = loose * (0.12 + hash(i + 31) * 0.5);
+          const a = s * 6.28 + y, d = loose * (0.12 + hash(i + 31) * 0.5) * (coarse > 1 ? 0.5 : 1);
           x = A.P[j] * u + x * t + Math.cos(a) * d; y = A.P[j + 1] * u + y * t + Math.sin(a * 1.7) * d; z = A.P[j + 2] * u + z * t + Math.sin(a) * d;
           nx = A.N[j] * u + nx * t; ny = A.N[j + 1] * u + ny * t; nz = A.N[j + 2] * u + nz * t;
+          scale = A.R * u + scale * t; mid = A.mid * u + mid * t;
           if (t < 0.5) big = A.big[i];
         }
         // turn, tilt, project
         const x1 = x * cy + z * sy, z1 = z * cy - x * sy, y1 = y * ct + z1 * st, z2 = z1 * ct - y * st;
         const m1 = nz * cy - nx * sy, facing = m1 * ct - ny * st;
         const p = 4.2 / (4.2 - z2);
-        const px = w / 2 + x1 * R * p, py = h / 2 - y1 * R * p;
+        const px = w / 2 + x1 * scale * p, py = h / 2 - (y1 * p - mid) * scale;
 
         // the cursor pushes, a spring pulls back
         if (k) {
@@ -178,6 +201,9 @@
         }
 
         const gx = Math.round((px + off[q]) / CELL) * CELL, gy = Math.round((py + off[q + 1]) / CELL) * CELL;
+        // loose pixels thin out before the edge, so nothing is cut in a line
+        const room = Math.min(gx, gy, w - gx, h - gy);
+        if (room < edge && s > room / edge) continue;
         const light = facing + loose * 0.5;
         if (light < 0.02) { if (big) layers[0].push(gx, gy, DOT); continue; }        // far side: vertices only
         layers[big ? 3 : light > 0.62 ? 2 : 1].push(gx, gy, big ? CELL : DOT);

@@ -133,7 +133,7 @@ ${url !== '/' && url !== '/404' ? `<link rel="alternate" type="text/markdown" hr
 <script src="/vertex/vertex.js?v=${V}" defer></script>
 ${[['dither', 'data-dither'], ['dot-icons', 'data-dot-icon'], ['m-field', 'data-m-field'], ['mesh-field', 'data-mesh-field'], ['pixel-field', 'data-pixel-field'], ['ring-field', 'data-ring-field'], ['topo-field', 'data-topo']].filter(([, a]) => new RegExp(`<[^>]+ ${a}[= >]`).test(body)).map(([f]) => `<script src="/vertex/effects/${f}.js?v=${V}" defer></script>`).join('\n')}
 <script src="/docs/docs.js?v=${V}" defer></script>
-</head>
+${/data-hero-parts/.test(body) ? `<script type="module" src="/docs/hero.js?v=${V}"></script>\n` : ''}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
@@ -216,14 +216,14 @@ const specimen = {
   layout: '<div class="sp-layout"><i></i><i></i><i></i><i></i><i></i></div>',
   materials: '<div class="sp-mat"><i></i><i></i><i></i></div>',
   motion: '<svg class="sp-motion" viewBox="0 0 120 80" aria-hidden="true"><path d="M0 79.5h120M.5 0v80"/><path class="c" d="M1 79C27 1 44 1 119 1"/></svg>',
-  pixels: '<canvas data-dither="wave" data-cell="4" class="sp-pixels"></canvas>',
+  pixels: '<div data-mesh-field class="sp-mesh"></div>',
   icons: `<div class="sp-icons">${['cube', 'compass', 'download', 'image', 'code', 'share', 'lock', 'search'].map(i).join('')}</div>`,
   logo: '<img class="sp-logo" src="/brand/mint-mark.svg" alt="" width="72" height="72">',
   voice: '<p class="sp-voice">Build free<s>Get started now!</s></p>',
 };
 const tile = (p, inner, layout = '') => `<li class="tile corner-card"><div class="tile-stage ${layout}" inert aria-hidden="true">${inner}</div><a href="${p.url}"><span class="white">${p.title}</span><span>${p.lead}</span></a></li>`;
 const home = `<section class="hero">
-<div class="hero-field" data-mesh-field aria-hidden="true"></div>
+<div class="hero-field" data-hero-parts aria-hidden="true"></div>
 <div class="hero-copy"><h1>Vertex<br><span>Mint’s design system</span></h1>
 <p>The colors, type, pixels and components behind mint.gg, ready to copy into a page or hand to an agent.</p>
 <div class="hero-cta"><a class="btn btn-primary" href="/start/get-started">Get started</a><a class="btn btn-secondary" href="#components">Browse components</a></div></div>

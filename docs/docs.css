@@ -71,7 +71,7 @@ main { min-width: 0; }
 .code code { color: #a3a3a3; font-size: 13px; line-height: 22px; overflow-wrap: normal; }
 .code em { color: #fff; font-style: normal; }
 .code b { color: var(--color-light); font-weight: 400; }
-.code-copy { position: absolute; right: 8px; top: 8px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--color-panel); color: var(--color-muted); }
+.code-copy { position: absolute; right: 8px; top: 8px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-item); background: var(--color-panel); color: var(--color-muted); }
 .code-copy:hover { background: var(--color-control-hover); color: #fff; }
 
 /* do and don't */
@@ -193,14 +193,14 @@ main { min-width: 0; }
 .sp-voice s { display: block; color: var(--color-muted); }
 
 /* search */
-.search { width: min(600px, calc(100vw - 32px)); max-height: 70dvh; margin: 12dvh auto auto; padding: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); background: var(--color-panel); color: var(--color-muted); overflow: hidden; }
+.search { width: min(600px, calc(100vw - 32px)); max-height: 70dvh; margin: 12dvh auto auto; padding: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-dialog); background: var(--color-panel); color: var(--color-muted); overflow: hidden; }
 .search[open] { display: flex; flex-direction: column; animation: vx-dialog 180ms var(--ease-out); }
 .search::backdrop { background: rgb(0 0 0 / 0.72); }
 .search-box { display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--color-line); }
 .search input { width: 100%; height: 56px; border: 0; outline: none; background: none; color: #fff; font-size: 16px; }
 .search input::placeholder { color: var(--color-muted); }
 .search ul { padding: 8px; overflow-y: auto; }
-.search li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--color-light); cursor: pointer; }
+.search li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 12px; border-radius: var(--radius-item); color: var(--color-light); cursor: pointer; }
 .search li span { color: var(--color-muted); font-size: 13px; }
 .search li[aria-selected='true'] { background: var(--color-control-strong); color: #fff; }
 .search-none { padding: 24px 20px; }

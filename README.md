@@ -34,6 +34,7 @@ Vertex differs from mint-v3 in these places:
 | Hover borders | `#333`, `#363636`, `#383838`, `#3a3a3a` | `line-hover` `#3a3a3a` | One value |
 | Focused field border | `#5c5c5c` | `muted` | Easier to see |
 | Field error color | `#ff8a7a`, not in the tokens | `error` token | It was already in use |
+| Radius names | `sm`, `md`, `lg`, `xl` | `item`, `field`, `dialog`, `composer` | The old names change Tailwind's `rounded-*` sizes |
 | `m-field.js` | Scattered until hovered | Also accepts `data-m-field-formed` | Lets the mark rest whole |
 
 Geist and Geist Mono are licensed under the SIL Open Font License (`src/fonts/OFL.txt`).

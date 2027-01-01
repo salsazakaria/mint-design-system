@@ -166,18 +166,22 @@ ${BASE}/foundations/colors.md` },
       { h: 'About Mint', p: 'For articles and listings.', lang: 'text', code: `Mint turns text and photos into production-ready 3D models, with clean topology, true scale and named parts, ready for Blender, Unity, Unreal and 3D printing. Build in the browser, or from Claude and ChatGPT through Mint’s MCP server. Mint also offers a free library of more than 9,000 CC0 3D models.`, wrap: true },
     ] },
 
-  { slug: 'film', group: 'Brand', title: 'Film', lead: 'Mint in seven seconds.',
+  { slug: 'film', group: 'Brand', title: 'Film', lead: 'Two short films, cut to the beat.',
     sections: [
+      { h: 'Vertex', p: 'The design system in 18 seconds: drifting tiles, the site up close, and a run of quick cuts with the mark in the center. Red opens and closes it, so it loops without a jump. It starts muted. Turn the sound on to watch it from the top.', raw: `<div class="film" data-film>
+<video src="/brand/film/vertex-demo-web.mp4" poster="/brand/film/vertex-demo-poster.jpg" width="1920" height="1080" muted loop playsinline preload="metadata" aria-label="Vertex film: a white m on red, then the word Vertex with tiles drifting past, close shots of this site, quick cuts around the Mint mark, and the white m on red again"></video>
+<div class="film-bar"><button class="btn btn-secondary btn-icon btn-sm" type="button" data-film-play aria-label="Play">${i('play')}${i('pause')}</button><label class="film-seek"><span class="sr-only">Position in the film</span><input type="range" min="0" max="1000" value="0" step="1"><span class="dash-meter" aria-hidden="true"></span></label><span class="mono" data-film-time>0.0 / 18.3</span><button class="btn btn-secondary btn-sm" type="button" data-film-sound aria-label="Sound" aria-pressed="false">${i('muted')}${i('sound')}<span>Sound</span></button></div>
+</div>`, md: `Film: ${BASE}/brand/film/vertex-demo.mp4` },
       { h: 'Match cut', p: 'Quick scenes from Mint’s world, cut so the mark never leaves the center. It starts muted. Turn the sound on to watch it from the top.', raw: `<div class="film" data-film>
 <video src="/brand/film/mint-match-cut-web.mp4" poster="/brand/film/poster.jpg" width="1920" height="1080" muted loop playsinline preload="metadata" aria-label="Brand film: the Mint mark stays in the center while scenes change around it, then turns red and becomes the logo"></video>
 <div class="film-bar"><button class="btn btn-secondary btn-icon btn-sm" type="button" data-film-play aria-label="Play">${i('play')}${i('pause')}</button><label class="film-seek"><span class="sr-only">Position in the film</span><input type="range" min="0" max="1000" value="0" step="1"><span class="dash-meter" aria-hidden="true"></span></label><span class="mono" data-film-time>0.0 / 7.6</span><button class="btn btn-secondary btn-sm" type="button" data-film-sound aria-label="Sound" aria-pressed="false">${i('muted')}${i('sound')}<span>Sound</span></button></div>
 </div>`, md: `Film: ${BASE}/brand/film/mint-match-cut.mp4` },
-      { h: 'What it shows', p: 'The mark adapts to each scene, white on dark and black on light, as a tile, a button, an app icon or a prompt. Color arrives once, at the very end, when the tile turns red and the wordmark types itself out.' },
-      { h: 'Files', ...both(['Detail', 'Value'], [['Length', '7.6 seconds'], ['Size', '1920 × 1080, 60 frames a second'], ['Sound', 'Yes'], ['Format', 'MP4, 3.6 MB']]), after: `<p class="links"><a class="btn btn-primary" href="/brand/film/mint-match-cut.mp4" download>${i('download')}Download the film</a><a class="btn btn-secondary" href="/brand/film/end-frame.jpg" download="mint-end-frame.jpg">${i('download')}Last frame</a></p>` },
-      { h: 'Put it on a page', p: 'This version is lighter, 2.2 MB, and starts playing while it loads.', lang: 'html', code: `<video src="${BASE}/brand/film/mint-match-cut-web.mp4"
+      { h: 'What match cut shows', p: 'The mark adapts to each scene, white on dark and black on light, as a tile, a button, an app icon or a prompt. Color arrives once, at the very end, when the tile turns red and the wordmark types itself out.' },
+      { h: 'Files', ...both(['Detail', 'Vertex', 'Match cut'], [['Length', '18.3 seconds', '7.6 seconds'], ['Size', '1920 × 1080', '1920 × 1080'], ['Frames', '60 a second', '60 a second'], ['Sound', 'Yes', 'Yes'], ['Format', 'MP4, 15.6 MB', 'MP4, 3.6 MB']]), after: `<p class="links"><a class="btn btn-primary" href="/brand/film/vertex-demo.mp4" download>${i('download')}Download Vertex</a><a class="btn btn-secondary" href="/brand/film/mint-match-cut.mp4" download>${i('download')}Download match cut</a><a class="btn btn-secondary" href="/brand/film/end-frame.jpg" download="mint-end-frame.jpg">${i('download')}Match cut, last frame</a></p>` },
+      { h: 'Put it on a page', p: 'These versions are lighter and start playing while they load. Match cut is 2.2 MB. For the Vertex film, 4.5 MB, use <code>vertex-demo-web.mp4</code> and <code>vertex-demo-poster.jpg</code>.', lang: 'html', code: `<video src="${BASE}/brand/film/mint-match-cut-web.mp4"
   poster="${BASE}/brand/film/poster.jpg"
   autoplay muted loop playsinline></video>` },
     ],
-    dos: ['Start it muted and let people turn the sound on.', 'Let it finish on the red logo.'], donts: ['Crop it. The mark has to stay in the center.', 'Put text or another logo on top.'] },
+    dos: ['Start it muted and let people turn the sound on.', 'Let it finish on red.'], donts: ['Crop it. The mark has to stay in the center.', 'Put text or another logo on top.'] },
   ];
 }

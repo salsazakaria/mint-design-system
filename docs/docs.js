@@ -83,6 +83,7 @@
     seek.addEventListener('input', () => { dragging = true; v.currentTime = (seek.value / 1000) * (v.duration || 7.6); meter.style.setProperty('--fill', seek.value / 1000); });
     seek.addEventListener('change', () => { dragging = false; });
     sound.addEventListener('click', () => {
+      if (v.muted) $$('[data-film-sound][aria-pressed="true"]').forEach((b) => b.click());   // one film at a time has sound
       v.muted = !v.muted;
       sound.setAttribute('aria-pressed', !v.muted);
       if (!v.muted) { v.currentTime = 0; wanted = true; v.play().catch(() => {}); }

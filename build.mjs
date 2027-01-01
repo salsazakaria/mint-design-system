@@ -131,7 +131,7 @@ ${url !== '/' && url !== '/404' ? `<link rel="alternate" type="text/markdown" hr
 <link rel="stylesheet" href="/vertex/vertex.css?v=${V}">
 <link rel="stylesheet" href="/docs/docs.css?v=${V}">
 <script src="/vertex/vertex.js?v=${V}" defer></script>
-${[['dither', 'data-dither'], ['dot-icons', 'data-dot-icon'], ['m-field', 'data-m-field'], ['pixel-field', 'data-pixel-field'], ['ring-field', 'data-ring-field'], ['topo-field', 'data-topo']].filter(([, a]) => new RegExp(`<[^>]+ ${a}[= >]`).test(body)).map(([f]) => `<script src="/vertex/effects/${f}.js?v=${V}" defer></script>`).join('\n')}
+${[['dither', 'data-dither'], ['dot-icons', 'data-dot-icon'], ['m-field', 'data-m-field'], ['mesh-field', 'data-mesh-field'], ['pixel-field', 'data-pixel-field'], ['ring-field', 'data-ring-field'], ['topo-field', 'data-topo']].filter(([, a]) => new RegExp(`<[^>]+ ${a}[= >]`).test(body)).map(([f]) => `<script src="/vertex/effects/${f}.js?v=${V}" defer></script>`).join('\n')}
 <script src="/docs/docs.js?v=${V}" defer></script>
 </head>
 <body>
@@ -223,7 +223,7 @@ const specimen = {
 };
 const tile = (p, inner, layout = '') => `<li class="tile corner-card"><div class="tile-stage ${layout}" inert aria-hidden="true">${inner}</div><a href="${p.url}"><span class="white">${p.title}</span><span>${p.lead}</span></a></li>`;
 const home = `<section class="hero">
-<div class="hero-field" data-m-field-host data-m-field-formed aria-hidden="true"><div data-m-field></div></div>
+<div class="hero-field" data-mesh-field aria-hidden="true"></div>
 <div class="hero-copy"><h1>Vertex<br><span>Mint’s design system</span></h1>
 <p>The colors, type, pixels and components behind mint.gg, ready to copy into a page or hand to an agent.</p>
 <div class="hero-cta"><a class="btn btn-primary" href="/start/get-started">Get started</a><a class="btn btn-secondary" href="#components">Browse components</a></div></div>

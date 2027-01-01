@@ -124,6 +124,7 @@ ${BASE}/foundations/colors.md` },
 
   { slug: 'pixels', group: 'Foundations', title: 'Pixels', lead: 'The mark is made of squares, so the motion is too.',
     sections: [
+      effect('Mesh field', 'mesh-field', 'Pixels build a 3D mesh, turn it, then rebuild it as the next shape. The cursor pushes them apart and a click skips ahead. Use it once, at the top of a page.', `<div data-mesh-field style="height:100%" aria-hidden="true"></div>`, 420),
       effect('M field', 'm-field', 'Loose pixels find their place in the mark, and the cursor pulls them apart. Leave out <code>data-m-field-formed</code> and it starts scattered instead. Use it once, to open or close a page.', `<div data-m-field-host data-m-field-formed style="position:relative;height:100%">
   <div data-m-field style="position:absolute;inset:0" aria-hidden="true"></div>
 </div>`, 380),
@@ -135,7 +136,7 @@ ${BASE}/foundations/colors.md` },
       effect('Dither wave', 'dither', 'Slow light through an ordered dither. Use it as a quiet backdrop for a glass card.', `<canvas data-dither="wave" data-cell="3" style="width:100%;height:100%;image-rendering:pixelated" aria-hidden="true"></canvas>`),
       { h: 'Add one to a page', p: 'Each effect is a single file with no dependencies. It pauses off screen and holds still for people who ask for less motion.', lang: 'html', code: `<script src="${BASE}/vertex/effects/pixel-field.js" defer></script>
 
-<div data-pixel-field data-accent="217,217,217"></div>`, after: both(['File', 'Attribute'], [['m-field.js', code('data-m-field')], ['pixel-field.js', code('data-pixel-field')], ['ring-field.js', code('data-ring-field')], ['topo-field.js', code('data-topo')], ['dither.js', code('data-dither="wave"')], ['dot-icons.js', code('data-dot-icon="models"')]]) },
+<div data-pixel-field data-accent="217,217,217"></div>`, after: both(['File', 'Attribute'], [['mesh-field.js', code('data-mesh-field')], ['m-field.js', code('data-m-field')], ['pixel-field.js', code('data-pixel-field')], ['ring-field.js', code('data-ring-field')], ['topo-field.js', code('data-topo')], ['dither.js', code('data-dither="wave"')], ['dot-icons.js', code('data-dot-icon="models"')]]) },
     ],
     dos: ['Use one effect per screen.', 'Keep text on solid ink, or dim the pixels behind it.'], donts: ['Use red pixels. The brand kit hero is the one exception.', 'Run an effect behind a form or a table.'] },
 

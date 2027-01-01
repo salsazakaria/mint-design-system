@@ -153,7 +153,7 @@ main { min-width: 0; }
 /* introduction */
 .wrap:has(.hero) { grid-template-columns: var(--side) minmax(0, 1fr); }
 .hero { position: relative; min-height: min(640px, calc(100dvh - var(--top) - 72px)); display: flex; align-items: flex-end; overflow: hidden; }
-.hero-field { position: absolute; inset: 0 0 0 34%; }
+.hero-field { position: absolute; inset: 0 0 0 38%; }
 .hero-copy { position: relative; padding: 48px; max-width: 480px; }
 .hero h1 { font-size: 60px; line-height: 1.05; }
 .hero p { margin-top: 20px; max-width: 380px; font-size: 16px; }

@@ -223,7 +223,7 @@ const specimen = {
 };
 const tile = (p, inner, layout = '') => `<li class="tile corner-card"><div class="tile-stage ${layout}" inert aria-hidden="true">${inner}</div><a href="${p.url}"><span class="white">${p.title}</span><span>${p.lead}</span></a></li>`;
 const home = `<section class="hero">
-<div class="hero-field" data-signal-field data-density="1.4" data-quiet=".hero-copy" aria-hidden="true"></div>
+<div class="hero-field" data-signal-field data-quiet=".hero-copy" aria-hidden="true"></div>
 <div class="hero-copy"><h1>Vertex<br><span>Mint’s design system</span></h1>
 <p>The colors, type, pixels and components behind mint.gg, ready to copy into a page or hand to an agent.</p>
 <div class="hero-cta"><a class="btn btn-primary" href="/start/get-started">Get started</a><a class="btn btn-secondary" href="#components">Browse components</a></div></div>

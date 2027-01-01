@@ -238,6 +238,7 @@ const home = `<section class="hero">
 <div class="hero-copy"><p class="eyebrow">Design system for agents</p><h1>Vertex<br><span>Mint’s design system</span></h1>
 <p>The colors, type, pixels and components behind mint.gg, ready to copy into a page or hand to an agent.</p>
 <div class="hero-cta"><a class="btn btn-primary" href="/start/get-started">Get started</a><a class="btn btn-secondary" href="#components">Browse components</a></div></div>
+<a class="hero-link" href="https://mint-v3.netlify.app/" target="_blank" rel="noopener">See the new Mint site${i('arrow-right')}</a>
 </section>
 <section class="sheet" id="foundations"><h2>Foundations<br><span>What everything is made of</span></h2><ul class="tiles">${[...groups[1][1], ...groups[2][1]].map((p) => tile(p, specimen[p.slug])).join('')}</ul></section>
 <section class="sheet" id="components"><h2>Components<br><span>${components.length} parts, ${components.filter((c) => c.live).length} taken from the new Mint site</span></h2><ul class="tiles">${components.map((c) => tile(f(c.slug), c.tile, c.tileLayout === 'stack' ? 'is-stack' : '')).join('')}</ul></section>

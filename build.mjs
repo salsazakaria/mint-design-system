@@ -4,6 +4,7 @@ import path from 'node:path';
 import components from './content/components.mjs';
 import foundations from './content/foundations.mjs';
 import { i } from './content/icons.mjs';
+import social from './scripts/social.mjs';
 
 const OUT = 'site';
 const BASE = (process.env.SITE_URL || 'https://mint-design-system.netlify.app').replace(/\/$/, '');
@@ -124,8 +125,15 @@ function shell({ title, desc, url, body, toc = '' }) {
 <meta name="theme-color" content="#090909">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${BASE}${url}">
+<meta property="og:image" content="${BASE}/brand/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Mint mark in the middle of a rotation dial turned to 133 degrees">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${BASE}${url}">
-${url !== '/' && url !== '/404' ? `<link rel="alternate" type="text/markdown" href="${url}.md">\n` : ''}<link rel="icon" href="/brand/mint-mark.svg" type="image/svg+xml">
+${url !== '/' && url !== '/404' ? `<link rel="alternate" type="text/markdown" href="${url}.md">\n` : ''}<link rel="icon" href="/brand/mint-mark-white.svg" type="image/svg+xml">
 <link rel="preload" href="/vertex/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vertex/tokens.css?v=${V}">
 <link rel="stylesheet" href="/vertex/vertex.css?v=${V}">
@@ -133,14 +141,14 @@ ${url !== '/' && url !== '/404' ? `<link rel="alternate" type="text/markdown" hr
 <script src="/vertex/vertex.js?v=${V}" defer></script>
 ${[['dither', 'data-dither'], ['dot-icons', 'data-dot-icon'], ['m-field', 'data-m-field'], ['mesh-field', 'data-mesh-field'], ['lens-field', 'data-lens-field'], ['signal-field', 'data-signal-field'], ['pixel-field', 'data-pixel-field'], ['ring-field', 'data-ring-field'], ['topo-field', 'data-topo']].filter(([, a]) => new RegExp(`<[^>]+ ${a}[= >]`).test(body)).map(([f]) => `<script src="/vertex/effects/${f}.js?v=${V}" defer></script>`).join('\n')}
 <script src="/docs/docs.js?v=${V}" defer></script>
-</head>
+${/data-tile-/.test(body) ? `<script src="/docs/tiles.js?v=${V}" defer></script>\n` : ''}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
 <button class="top-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side">${i('menu')}</button>
-<a class="top-logo" href="/">${MARK}<span>Vertex design system</span></a>
+<a class="top-logo" href="/">${MARK}<span>Vertex <i>design system</i></span></a>
 <button class="top-search" type="button" data-search aria-label="Search">${i('search')}<span>Search</span><kbd>Ctrl K</kbd></button>
-<div class="top-links"><a href="${REPO}">GitHub</a><a href="/design.md">design.md</a></div>
+<div class="top-links"><a href="/design.md">design.md</a><a class="btn btn-secondary btn-sm" href="${REPO}"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>GitHub</a></div>
 </header>
 <div class="wrap">
 ${sidebar(url)}
@@ -207,15 +215,17 @@ ${pages.filter((p) => p.slug !== 'get-started').map((p) => markdown(p, 2)).join(
 write('llms.txt', `# Vertex\n\n> Mint's design system. Everything in one file: ${BASE}/design.md\n\n${groups.map(([g, ps]) => `## ${g}\n\n${ps.map((p) => `- [${p.title}](${BASE}${p.url}.md): ${p.lead}`).join('\n')}`).join('\n\n')}\n`);
 write('docs/search.json', JSON.stringify(searchIndex));
 
+write('docs/social.html', social(fs.readFileSync('src/brand/mint-mark-black.svg', 'utf8').replace('#090909', '#000000')));
+
 /* ---------- introduction ---------- */
 const f = (slug) => pages.find((p) => p.slug === slug);
 const C = Object.fromEntries(T.color.tokens.map((t) => [t.name, t.value]));
 const specimen = {
   colors: `<div class="sp-colors">${['ink', 'raised', 'line', 'line-hover', 'dim', 'muted', 'light', 'white', 'mint'].map((c) => `<i style="background:${C[c]}"></i>`).join('')}</div>`,
-  typography: '<div class="sp-type">Aa<span>Aa</span></div>',
+  typography: '<div class="sp-type" data-tile-type><b>Aa</b><span>Aa</span></div>',
   layout: '<div class="sp-layout"><i></i><i></i><i></i><i></i><i></i></div>',
-  materials: '<div class="sp-mat"><i></i><i></i><i></i></div>',
-  motion: '<svg class="sp-motion" viewBox="0 0 120 80" aria-hidden="true"><path d="M0 79.5h120M.5 0v80"/><path class="c" d="M1 79C27 1 44 1 119 1"/></svg>',
+  materials: '<div class="sp-pixel" data-tile-materials></div>',
+  motion: '<div class="sp-pixel" data-tile-motion></div>',
   pixels: '<div data-mesh-field class="sp-mesh"></div>',
   icons: `<div class="sp-icons">${['cube', 'compass', 'download', 'image', 'code', 'share', 'lock', 'search'].map(i).join('')}</div>`,
   logo: '<img class="sp-logo" src="/brand/mint-mark.svg" alt="" width="72" height="72">',
@@ -231,7 +241,7 @@ const home = `<section class="hero">
 </section>
 <section class="sheet" id="foundations"><h2>Foundations<br><span>What everything is made of</span></h2><ul class="tiles">${[...groups[1][1], ...groups[2][1]].map((p) => tile(p, specimen[p.slug])).join('')}</ul></section>
 <section class="sheet" id="components"><h2>Components<br><span>${components.length} parts, ${components.filter((c) => c.live).length} taken from the new Mint site</span></h2><ul class="tiles">${components.map((c) => tile(f(c.slug), c.tile, c.tileLayout === 'stack' ? 'is-stack' : '')).join('')}</ul></section>
-<section class="sheet sheet-end"><h2>Made for agents too<br><span>Every page has a Markdown twin</span></h2><p>Point Claude, Cursor or ChatGPT at one file and it will design with the same rules you do.</p>${codeBlock(`Read ${BASE}/design.md before you design or build anything for Mint.`, 'text', true)}</section>`;
+<section class="sheet sheet-end"><h2>Made for agents<br><span>Every page has a Markdown twin</span></h2><p>Point Claude, Cursor or ChatGPT at one file and it will design with the same rules you do.</p>${codeBlock(`Read ${BASE}/design.md before you design or build anything for Mint.`, 'text', true)}</section>`;
 write('index.html', shell({ title: 'Vertex, Mint’s design system', desc: 'The colors, type, pixels and components behind mint.gg.', url: '/', body: home }));
 write('404.html', shell({ title: 'Page not found | Vertex', desc: 'This page does not exist.', url: '/404', body: '<header class="head"><h1>Page not found<br><span>It may have been renamed.</span></h1><p class="links"><a class="btn btn-primary" href="/">Go to the introduction</a></p></header>' }));
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...pages.map((p) => p.url)].map((u) => `<url><loc>${BASE}${u}</loc></url>`).join('')}</urlset>\n`);

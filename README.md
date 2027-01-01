@@ -19,6 +19,7 @@ For agents: [design.md](https://mint-design-system.netlify.app/design.md), the w
 | Foundations, brand and start pages | `content/foundations.mjs` |
 | Icons | `content/icons.mjs` |
 | The look of the documentation site | `docs/docs.css` |
+| The link preview image | `scripts/social.mjs`, then save a screenshot as `src/brand/social.png` |
 | A pixel effect | `src/effects/` |
 
 Then run `npm run dev` and open http://localhost:4173. There is nothing to install. `site/` is generated, so never edit it.

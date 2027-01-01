@@ -12,11 +12,12 @@ main:focus { outline: none; }
 .top { position: sticky; top: 0; z-index: 80; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; height: var(--top); padding: 0 24px; border-bottom: 1px solid var(--color-line); background: color-mix(in oklab, var(--color-ink) 82%, transparent); backdrop-filter: saturate(140%) blur(14px); }
 .top-logo { display: flex; align-items: center; gap: 12px; justify-self: start; color: #fff; font-size: 16px; white-space: nowrap; }
 .top-logo svg { flex: none; }
+.top-logo i { color: var(--color-muted); font-style: normal; }
 .top-menu { display: none; place-items: center; width: 40px; height: 40px; margin-left: -12px; color: #fff; }
 .top-search { display: flex; align-items: center; gap: 10px; width: min(380px, 34vw); height: 36px; padding: 0 8px 0 14px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: var(--color-field); font-size: 14px; transition: border-color 150ms ease; }
 .top-search:hover { border-color: var(--color-line-hover); color: #fff; }
 .top-search kbd { margin-left: auto; color: var(--color-light); padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-control-strong); font: 400 11px/16px var(--font-mono); }
-.top-links { display: flex; justify-self: end; gap: 20px; font-size: 14px; }
+.top-links { display: flex; align-items: center; justify-self: end; gap: 20px; font-size: 14px; }
 .top-links a { transition: color 150ms ease; }
 .top-links a:hover { color: #fff; }
 
@@ -165,9 +166,9 @@ main { min-width: 0; }
 .wrap:has(.hero) { grid-template-columns: var(--side) minmax(0, 1fr); }
 .hero { position: relative; min-height: min(640px, calc(100dvh - var(--top) - 72px)); display: flex; align-items: flex-end; overflow: hidden; }
 .hero-field { position: absolute; inset: 0; }
-.hero-copy { position: relative; padding: 48px; max-width: 480px; }
+.hero-copy { position: relative; padding: 48px; max-width: 540px; }
 .hero h1 { font-size: 60px; line-height: 1.05; }
-.hero p { margin-top: 20px; max-width: 380px; font-size: 16px; }
+.hero p { margin-top: 20px; max-width: 420px; font-size: 16px; text-wrap: balance; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
 .sheet { border-top: 1px solid var(--color-line); }
 .sheet > h2 { padding: 72px 48px 40px; font-size: 30px; line-height: 41.25px; }
@@ -188,18 +189,14 @@ main { min-width: 0; }
 .sheet-end > .code { margin: 24px 48px 0; }
 .sp-colors { display: flex; width: 100%; height: 112px; border: 1px solid var(--color-line); }
 .sp-colors i { flex: 1; }
-.sp-type { color: #fff; font-size: 92px; line-height: 1; letter-spacing: -0.04em; display: flex; gap: 20px; }
+.sp-type { display: flex; gap: 12px; color: #fff; font-size: 92px; line-height: 1; letter-spacing: -0.04em; }
+.sp-type > * { width: 1.36em; font-weight: 400; text-align: center; white-space: nowrap; }
 .sp-type span { font-family: var(--font-mono); color: var(--color-muted); }
+.sp-pixel { align-self: stretch; flex: 1; margin: -24px; }
 .sp-layout { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 1px; width: 200px; height: 120px; background: var(--color-line-hover); border: 1px solid var(--color-line-hover); }
 .sp-layout i { background: var(--color-ink); }
 .sp-layout i:first-child { grid-column: span 3; }
 .sp-layout i:nth-child(5) { grid-column: span 3; }
-.sp-mat { position: relative; width: 190px; height: 120px; }
-.sp-mat i { position: absolute; width: 112px; height: 72px; border: 1px solid var(--color-line-hover); background: var(--color-ink); }
-.sp-mat i:nth-child(2) { left: 38px; top: 24px; border-radius: 8px; background: var(--color-raised); }
-.sp-mat i:nth-child(3) { left: 76px; top: 48px; border-radius: 20px; background: var(--color-control-strong); box-shadow: var(--shadow-popover); }
-.sp-motion { width: 168px; fill: none; stroke: var(--color-line-hover); overflow: visible; }
-.sp-motion .c { stroke: #fff; stroke-width: 2; }
 .sp-mesh { align-self: stretch; flex: 1; margin: -24px; }
 .sp-icons { display: grid; grid-template-columns: repeat(4, 20px); gap: 24px; color: #fff; }
 .sp-icons .icon { width: 20px; height: 20px; }
@@ -229,7 +226,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 1100px) {
   .hero h1 { font-size: 48px; }
-  .hero-copy { max-width: 372px; padding-right: 0; }
+  .hero-copy { max-width: 480px; padding-right: 0; }
 }
 @media (max-width: 860px) {
   .wrap, .wrap:has(.hero) { grid-template-columns: minmax(0, 1fr); }

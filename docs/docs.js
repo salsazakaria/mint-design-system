@@ -61,6 +61,44 @@
     c.classList.remove('is-go'); void c.offsetWidth; c.classList.add('is-go');
   });
 
+  /* film: plays muted by itself on its page, and on hover in the introduction */
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('[data-film]').forEach((film) => {
+    const v = $('video', film), play = $('[data-film-play]', film), sound = $('[data-film-sound]', film), seek = $('input', film), time = $('[data-film-time]', film), meter = $('.dash-meter', film);
+    let wanted = !still, dragging = false;
+    const toggle = () => { wanted = v.paused; wanted ? v.play().catch(() => {}) : v.pause(); };
+    const state = () => { film.classList.toggle('is-playing', !v.paused); play.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); };
+    const show = () => {
+      const d = v.duration || 7.6, p = v.currentTime / d;
+      if (!dragging) seek.value = Math.round(p * 1000);
+      meter.style.setProperty('--fill', p.toFixed(3));
+      const text = `${v.currentTime.toFixed(1)} / ${d.toFixed(1)}`;
+      time.textContent = text; seek.setAttribute('aria-valuetext', `${v.currentTime.toFixed(1)} of ${d.toFixed(1)} seconds`);
+      if (!v.paused) requestAnimationFrame(show);
+    };
+    v.addEventListener('play', () => { state(); show(); });
+    v.addEventListener('pause', () => { state(); show(); });
+    v.addEventListener('seeked', show);
+    v.addEventListener('click', toggle); play.addEventListener('click', toggle);
+    seek.addEventListener('input', () => { dragging = true; v.currentTime = (seek.value / 1000) * (v.duration || 7.6); meter.style.setProperty('--fill', seek.value / 1000); });
+    seek.addEventListener('change', () => { dragging = false; });
+    sound.addEventListener('click', () => {
+      v.muted = !v.muted;
+      sound.setAttribute('aria-pressed', !v.muted);
+      if (!v.muted) { v.currentTime = 0; wanted = true; v.play().catch(() => {}); }
+    });
+    new IntersectionObserver(([e]) => { e.isIntersecting ? wanted && v.play().catch(() => {}) : v.pause(); }, { threshold: 0.3 }).observe(v);
+  });
+  $$('.tile-film').forEach((t) => {
+    const v = $('video', t);
+    if (still) return;
+    const go = () => v.play().catch(() => {});
+    const stop = () => { v.pause(); v.load(); };                 // load() brings the poster back
+    t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') go(); });
+    t.addEventListener('pointerleave', stop);
+    t.addEventListener('focusin', go); t.addEventListener('focusout', stop);
+  });
+
   /* search */
   const dlg = $('.search'), input = $('input', dlg), list = $('ul', dlg), none = $('.search-none');
   let index, hits = [], at = 0;

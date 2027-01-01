@@ -33,6 +33,10 @@ export const added = {
   edit: '<path d="m10.5 2.75 2.75 2.75-7.5 7.5-3.5.75.75-3.5z"/><path d="m9 4.25 2.75 2.75"/>',
   share: '<path d="M8 10V2.25M5 5.25l3-3 3 3M3 8.5v5h10v-5"/>',
   external: '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
+  play: '<path d="M5 3.25 12.75 8 5 12.75z"/>',
+  pause: '<path d="M5.25 3.5v9M10.75 3.5v9"/>',
+  sound: '<path d="M2.25 6v4h2.5L8 12.75v-9.5L4.75 6z"/><path d="M10.25 6a2.9 2.9 0 0 1 0 4M12.25 4.25a5.4 5.4 0 0 1 0 7.5"/>',
+  muted: '<path d="M2.25 6v4h2.5L8 12.75v-9.5L4.75 6z"/><path d="m10.5 6.25 3.5 3.5M14 6.25l-3.5 3.5"/>',
   more: '<path d="M3 8h1M7.5 8h1M12 8h1" stroke-width="2"/>',
 };
 export const icons = { ...live, ...added };

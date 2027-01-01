@@ -219,9 +219,10 @@ const specimen = {
   pixels: '<div data-mesh-field class="sp-mesh"></div>',
   icons: `<div class="sp-icons">${['cube', 'compass', 'download', 'image', 'code', 'share', 'lock', 'search'].map(i).join('')}</div>`,
   logo: '<img class="sp-logo" src="/brand/mint-mark.svg" alt="" width="72" height="72">',
+  film: '<video class="sp-film" src="/brand/film/mint-match-cut-web.mp4" poster="/brand/film/poster.jpg" muted loop playsinline preload="none" tabindex="-1"></video>',
   voice: '<p class="sp-voice">Build free<s>Get started now!</s></p>',
 };
-const tile = (p, inner, layout = '') => `<li class="tile corner-card"><div class="tile-stage ${layout}" inert aria-hidden="true">${inner}</div><a href="${p.url}"><span class="white">${p.title}</span><span>${p.lead}</span></a></li>`;
+const tile = (p, inner, layout = '') => `<li class="tile corner-card${p.slug === 'film' ? ' tile-film' : ''}"><div class="tile-stage ${layout}" inert aria-hidden="true">${inner}</div><a href="${p.url}"><span class="white">${p.title}</span><span>${p.lead}</span></a></li>`;
 const home = `<section class="hero">
 <div class="hero-field" data-signal-field data-quiet=".hero-copy" aria-hidden="true"></div>
 <div class="hero-copy"><h1>Vertex<br><span>Mint’s design system</span></h1>

@@ -59,44 +59,67 @@
   };
   const white = (a) => `rgba(255,255,255,${a})`;
 
-  /* ---------- Materials: four thin sheets slide apart, from flat and square to round and floating ---------- */
-  const rounded = (r, n = 10) => {                       // rounded square, -1..1, as points
-    const out = [], c = 1 - r;
-    for (const [x, y, a] of [[c, c, 0], [-c, c, 1], [-c, -c, 2], [c, -c, 3]]) for (let k = 0; k <= n; k++) { const q = (a + k / n) * Math.PI / 2; out.push([x + Math.cos(q) * r, y + Math.sin(q) * r]); }
-    return out;
-  };
-  const edgeAt = (r, v) => { const c = 1 - r, o = Math.abs(v) - c; return o <= 0 ? 1 : c + Math.sqrt(Math.max(0, r * r - o * o)); };
-  const SHEETS = [{ r: 0.001, line: 0.34, grid: 7 }, { r: 0.22, line: 0.5, rows: 7 }, { r: 0.5, line: 0.72, hatch: 11 }, { r: 1, line: 1, rings: 4 }];
-  document.querySelectorAll('[data-tile-materials]').forEach((root) => lines(root, 3, (ctx, w, h, t) => {
-    const c = t % 7.2, S = Math.min(w * 0.2, h * 0.3), turn = Math.PI / 4 + Math.sin(t * 0.42) * 0.2, cs = Math.cos(turn), sn = Math.sin(turn);
-    const at = (x, y, z) => [w / 2 + (x * cs - y * sn) * S, h / 2 + (x * sn + y * cs) * S * 0.46 - z];
-    const open = SHEETS.map((_, k) => outExpo(clamp((c - 0.3 - k * 0.09) / 1.5)) * (1 - inOut(clamp((c - 5.2 - (3 - k) * 0.07) / 1.1))));
-    const z = open.map((o, k) => (k - 1.5) * (h * 0.028 + o * h * 0.147));
-    // the guides the sheets travel along
-    for (const [x, y] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
-      ctx.setLineDash([2, 4]); stroke(ctx, [at(x * 0.7, y * 0.7, z[0]), at(x * 0.7, y * 0.7, z[3])], white(0.22 * open[3])); ctx.setLineDash([]);
+  /* ---------- Materials: one card moves through the four levels on the Materials page ---------- */
+  // size, corner (drawn 1.5x so it shows), line strength, lift, shadow, glass. px is the real radius.
+  const LEVELS = [
+    { name: 'Flat', px: '0', w: 184, h: 96, r: 0, line: 0.45, lift: 0, shadow: 0, glass: 0 },
+    { name: 'Panel', px: '12px', w: 156, h: 112, r: 18, line: 0.7, lift: 0, shadow: 0, glass: 0 },
+    { name: 'Popover', px: '8px', w: 124, h: 104, r: 12, line: 0.9, lift: 7, shadow: 1, glass: 0 },
+    { name: 'Glass', px: '8px', w: 172, h: 100, r: 12, line: 1, lift: 4, shadow: 0.35, glass: 1 },
+  ];
+  const HOLD = 1.5, MOVE = 1;
+  const box = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.max(0, r)); };
+  document.querySelectorAll('[data-tile-materials]').forEach((root) => lines(root, 5.6, (ctx, w, h, t) => {
+    const step = (t / (HOLD + MOVE)) % 4, from = Math.floor(step), part = clamp((step - from) * (HOLD + MOVE) / MOVE - HOLD / MOVE);
+    const e = inOut(part), A = LEVELS[from], B = LEVELS[(from + 1) % 4];
+    const v = (k) => A[k] + (B[k] - A[k]) * e;
+    const is = (n) => (from === n ? 1 - e : 0) + ((from + 1) % 4 === n ? e : 0);      // how much of a level is showing
+    const cw = v('w'), ch = v('h'), x = w / 2 - cw / 2, y = h / 2 + 8 - ch / 2 - v('lift'), r = v('r');
+    const rule = (x0, y0, x1, y1, c, width = 1) => stroke(ctx, [[x0, y0], [x1, y1]], c, width);
+
+    // flat: the card shares its hairlines with the page
+    const page = is(0);
+    if (page > 0.01) {
+      const ex = 74 * page, ey = 30 * page, c = white(0.18 * page);
+      for (const yy of [y, y + ch]) { rule(x - ex, yy, x, yy, c); rule(x + cw, yy, x + cw + ex, yy, c); }
+      for (const xx of [x, x + cw]) { rule(xx, y - ey, xx, y, c); rule(xx, y + ch, xx, y + ch + ey, c); }
     }
-    SHEETS.forEach((s, k) => {
-      const shape = rounded(s.r), flat = shape.map(([x, y]) => at(x, y, z[k])), thick = 3;
-      ctx.beginPath(); flat.forEach((p, n) => (n ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath();
-      ctx.fillStyle = 'rgba(9,9,9,0.86)'; ctx.fill();
-      // what each surface is made of
-      const fine = white(0.1 + k * 0.05);
-      const span = (v, across) => { const e = edgeAt(s.r, v) * 0.86; stroke(ctx, across ? [at(-e, v, z[k]), at(e, v, z[k])] : [at(v, -e, z[k]), at(v, e, z[k])], fine); };
-      if (s.grid) for (let n = 1; n < s.grid; n++) { const v = -1 + (2 * n) / s.grid; span(v * 0.9, true); span(v * 0.9, false); }
-      if (s.rows) for (let n = 1; n < s.rows; n++) span((-1 + (2 * n) / s.rows) * 0.9, true);
-      if (s.hatch) for (let n = 1; n < s.hatch * 1.6; n++) { const v = -1 + (2 * n) / (s.hatch * 1.6); span(v * 0.9, false); }
-      if (s.rings) for (let n = 1; n < s.rings; n++) stroke(ctx, rounded(1).map(([x, y]) => at(x * n / s.rings, y * n / s.rings, z[k])), fine, 1, true);
-      // the near side shows the sheet has an edge
-      const low = flat.filter((p, n) => n % 1 === 0).map(([x, y]) => [x, y + thick]);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); flat.forEach((p, n) => (n ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.clip('evenodd');
-      stroke(ctx, low, white(s.line * 0.4), 1, true); ctx.restore();
-      stroke(ctx, flat, white(s.line), 1.1, true);
-    });
-    // a glint runs round the top sheet
-    const top = [], g = (t * 0.16) % 1;
-    for (let n = 0; n <= 16; n++) { const a = (g + n / 130) * TAU; top.push(at(Math.cos(a), Math.sin(a), z[3])); }
-    stroke(ctx, top, '#fff', 2.2);
+    // glass: slow lines pass behind, softer and shifted where the card covers them
+    const glass = v('glass'), drift = (t * 7) % 11;
+    const behind = (shift, color, x0, x1) => { for (let k = -2; k < 30; k++) { const q = x0 + k * 11 + drift + shift; if (q > x0 && q < x1) rule(q, y - 20, q, y + ch + 20, color); } };
+    const gx0 = w / 2 - 136, gx1 = w / 2 + 136;
+    if (glass > 0.01) behind(0, white(0.3 * glass), gx0, gx1);
+    // popover: its outline repeats below as the shadow
+    const sh = v('shadow');
+    for (let k = 5; k > 0 && sh > 0.01; k--) {
+      const d = k * 4.4 * sh, inset = k * 2.6 * sh;
+      box(ctx, x + inset, y + d, cw - inset * 2, ch, r); ctx.fillStyle = '#090909'; ctx.fill();
+      ctx.strokeStyle = white((0.34 - k * 0.055) * sh); ctx.lineWidth = 1; ctx.stroke();
+    }
+    box(ctx, x, y, cw, ch, r); ctx.fillStyle = '#090909'; ctx.fill();
+    if (glass > 0.01) { ctx.save(); box(ctx, x, y, cw, ch, r); ctx.clip(); behind(5, white(0.1 * glass), gx0, gx1); ctx.restore(); }
+
+    // what each level holds, drawn as plain lines
+    const L = x + 18, R = x + cw - 18, full = R - L;
+    const row = (yy, len, a, n) => { if (a > 0.01) { const g = outExpo(clamp(a * 1.5 - n * 0.16)); rule(L, yy, L + len * g, yy, white(a * (n ? 0.3 : 0.75))); } };
+    const turn = (n) => clamp(is(n) * 2.2 - 1.2), f = turn(0), p = turn(1), m = turn(2), g = turn(3);      // one leaves before the next arrives
+    row(y + 30, full * 0.42, f, 0); row(y + 46, full * 0.82, f, 1); row(y + 60, full * 0.6, f, 2);
+    row(y + 28, full * 0.56, p, 0); row(y + 44, full, p, 1); row(y + 56, full * 0.72, p, 2);
+    if (p > 0.01) { box(ctx, R - 42 * outExpo(p), y + ch - 34, 42 * outExpo(p), 16, 8); ctx.strokeStyle = white(0.8 * p); ctx.lineWidth = 1; ctx.stroke(); }
+    if (m > 0.01) for (let n = 0; n < 3; n++) { const yy = y + 24 + n * 28, a = clamp(m * 1.5 - n * 0.2); ctx.strokeStyle = white(a * (n ? 0.4 : 0.85)); ctx.lineWidth = 1; ctx.strokeRect(L - 4, yy - 4, 8, 8); rule(L + 14, yy, L + 14 + (full - 14) * [0.9, 0.62, 0.78][n] * outExpo(a), yy, white(a * (n ? 0.3 : 0.75))); }
+    row(y + ch - 32, full * 0.5, g, 0); row(y + ch - 20, full * 0.34, g, 1);
+
+    box(ctx, x, y, cw, ch, r); ctx.strokeStyle = white(v('line')); ctx.lineWidth = 1.2; ctx.stroke();
+    // the circle each corner is cut from
+    if (r > 1) { ctx.beginPath(); ctx.arc(x + cw - r, y + r, r, 0, TAU); ctx.setLineDash([2, 3]); ctx.strokeStyle = white(0.32 * clamp(r / 12)); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+
+    // the level's name, and its radius at the corner
+    const now = part < 0.5 ? A : B, a = Math.abs(part - 0.5) * 2;
+    ctx.font = '400 11px "Geist Mono Variable", monospace'; ctx.textBaseline = 'alphabetic';
+    const ty = Math.max(13, y - 11), hide = now === LEVELS[3] ? 1 : 0;
+    if (hide) { ctx.fillStyle = `rgba(9,9,9,${a})`; ctx.fillRect(x - 4, ty - 11, ctx.measureText(now.name).width + 8, 15); ctx.fillRect(x + cw - ctx.measureText(now.px).width - 4, ty - 11, ctx.measureText(now.px).width + 8, 15); }
+    ctx.textAlign = 'left'; ctx.fillStyle = white(0.9 * a); ctx.fillText(now.name, x + 7 * page, ty);
+    ctx.textAlign = 'right'; ctx.fillStyle = white(0.52 * a); ctx.fillText(now.px, x + cw - 7 * page, ty);
   }));
 
   /* ---------- Motion: a hand sweeps round, leaving one line per beat. Wide gaps are fast, tight ones slow ---------- */
@@ -118,6 +141,6 @@
     const head = sweep(p) * (1 - inOut(out)), tip = at(R * 0.92, head);
     arc(R * 0.92, out ? 0 : 0, head, white(0.5), 1);
     stroke(ctx, [at(R * 0.2, head), tip], '#fff', 1.5);
-    ctx.beginPath(); ctx.arc(...tip, 4, 0, TAU); ctx.fillStyle = '#090909'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(tip[0]) - 4, Math.round(tip[1]) - 4, 8, 8);      // one upright pixel
   }));
 })();

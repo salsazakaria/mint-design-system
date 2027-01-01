@@ -2,11 +2,11 @@
 
 Mint's design system: tokens, components, pixel effects, brand files, and the site that documents them.
 
-**[Open the live site](https://mint-designsystem.netlify.app)**
+**[Open the live site](https://mint-design-system.netlify.app)**
 
-[![The Vertex introduction page](.github/preview.png)](https://mint-designsystem.netlify.app)
+[![The Vertex introduction page](.github/preview.png)](https://mint-design-system.netlify.app)
 
-For agents: [design.md](https://mint-designsystem.netlify.app/design.md), the whole system in one file.
+For agents: [design.md](https://mint-design-system.netlify.app/design.md), the whole system in one file.
 
 ## Change something
 

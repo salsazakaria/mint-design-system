@@ -6,7 +6,7 @@ import foundations from './content/foundations.mjs';
 import { i } from './content/icons.mjs';
 
 const OUT = 'site';
-const BASE = (process.env.SITE_URL || 'https://mint-designsystem.netlify.app').replace(/\/$/, '');
+const BASE = (process.env.SITE_URL || 'https://mint-design-system.netlify.app').replace(/\/$/, '');
 const REPO = 'https://github.com/salsazakaria/mint-design-system';
 const T = JSON.parse(fs.readFileSync('tokens/tokens.json', 'utf8'));
 const V = Date.now().toString(36);

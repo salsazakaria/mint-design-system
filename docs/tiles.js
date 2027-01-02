@@ -1,4 +1,4 @@
-/* Illustrations for the introduction: Typography, Materials and Motion.
+/* Illustrations for the introduction: Typography, Materials, Motion and Tooltip.
    Each one pauses off screen and shows a still version with reduced motion. */
 (() => {
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -143,4 +143,61 @@
     stroke(ctx, [at(R * 0.2, head), tip], '#fff', 1.5);
     ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(tip[0]) - 4, Math.round(tip[1]) - 4, 8, 8);      // one upright pixel
   }));
+
+  /* ---------- Tooltip: one label glides along a row of icons and renames itself ---------- */
+  document.querySelectorAll('[data-tile-tips]').forEach((root) => {
+    const row = root.firstElementChild, all = [...row.children];
+    const tip = document.createElement('div'); tip.className = 'sp-tip';
+    const add = (text) => { const s = document.createElement('span'); s.textContent = text; tip.append(s); return s; };
+    const names = all.map((b) => add(b.dataset.tip)), done = add('Link copied');
+    root.insertAdjacentHTML('beforeend', '<svg class="sp-cursor" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2l4.2 12.6 2.3-5.1 5.1-2.3z"/></svg>');
+    const cursor = root.lastElementChild;
+    root.append(tip);
+    let shown = all, step = 0, at = 4, timers = [], on = null;
+    const pos = { tip: null, cursor: null };
+    const glide = (key, el, to, ms) => {                       // from wherever it is now, so nothing ever jumps
+      const from = pos[key] ?? to; pos[key] = to;
+      el.style.cssText = Object.entries(to).map(([k, v]) => `${k}:${v}`).join(';');
+      if (ms) el.animate([from, to], { duration: ms, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' });
+    };
+    const label = (s) => { tip.querySelectorAll('span').forEach((x) => { x.classList.toggle('is-past', x === on && x !== s); x.classList.toggle('is-on', x === s); }); on = s; };
+    const wide = (s) => Math.ceil(s.getBoundingClientRect().width) + 26;
+    const bubble = (b, s, ms) => { const w = wide(s), x = b.offsetLeft + b.offsetWidth / 2; label(s); glide('tip', tip, { transform: `translate(${(x - w / 2).toFixed(1)}px, ${b.offsetTop - 46}px)`, width: `${w}px` }, ms); };
+    const go = (b, ms) => {
+      at = all.indexOf(b);
+      glide('cursor', cursor, { transform: `translate(${b.offsetLeft + b.offsetWidth * 0.6}px, ${b.offsetTop + b.offsetHeight * 0.62}px)` }, ms);
+      bubble(b, names[at], ms && ms * 1.12);
+      const light = () => all.forEach((x) => x.classList.toggle('is-on', x === b));
+      ms ? timers.push(setTimeout(light, ms * 0.6)) : light();
+    };
+    const wait = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const fit = () => {                                         // fewer icons on a narrow tile, always centered on Share
+      all.forEach((b) => { b.hidden = false; b.style.display = ''; });
+      const room = root.clientWidth - 8, gap = parseFloat(getComputedStyle(row).columnGap) || 16;
+      let side = 4;
+      while (side > 1 && (side * 2 + 1) * 40 + side * 2 * gap > room) side--;
+      all.forEach((b, k) => { b.style.display = Math.abs(k - 4) > side ? 'none' : ''; });
+      shown = all.filter((b) => b.style.display !== 'none');
+      pos.tip = pos.cursor = null;
+      go(shown.includes(all[at]) ? all[at] : all[4], 0);
+    };
+    const ORDER = [4, 5, 3, 1, 2, 6, 8, 7];                     // near and far hops, so it never looks mechanical
+    const next = () => {
+      do step = (step + 1) % ORDER.length; while (!shown.includes(all[ORDER[step]]));
+      const b = all[ORDER[step]], far = Math.abs(shown.indexOf(b) - shown.indexOf(all[at])), ms = 520 + far * 70;
+      go(b, ms);
+      if (b.dataset.tip !== 'Copy link') return wait(next, ms + 1150);
+      wait(() => b.classList.add('is-down'), ms + 500);
+      wait(() => { b.classList.remove('is-down'); bubble(b, done, 420); }, ms + 640);
+      wait(next, ms + 1900);
+    };
+    const stop = () => { timers.forEach(clearTimeout); timers = []; all.forEach((b) => b.classList.remove('is-down')); };
+    const play = () => { stop(); if (!REDUCED) wait(next, 900); };
+    document.fonts.ready.then(() => {
+      fit();
+      let w = root.clientWidth;
+      new ResizeObserver(() => { if (root.clientWidth !== w) { w = root.clientWidth; stop(); fit(); play(); } }).observe(root);
+      seen(root, play, stop);
+    });
+  });
 })();

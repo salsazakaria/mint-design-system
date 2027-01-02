@@ -220,6 +220,8 @@ write('docs/social.html', social(fs.readFileSync('src/brand/mint-mark-black.svg'
 /* ---------- introduction ---------- */
 const f = (slug) => pages.find((p) => p.slug === slug);
 const C = Object.fromEntries(T.color.tokens.map((t) => [t.name, t.value]));
+const TIPS = [['search', 'Search models'], ['compare', 'Compare versions'], ['cube', 'Turn the model'], ['copy', 'Copy link'], ['share', 'Share model'], ['download', 'Download GLB'], ['image', 'Save a picture'], ['edit', 'Rename'], ['trash', 'Delete']];
+const tipTile = `<div class="sp-tips" data-tile-tips><div class="sp-tips-row">${TIPS.map(([n, t]) => `<span class="btn btn-secondary btn-icon" data-tip="${t}">${i(n)}</span>`).join('')}</div></div>`;
 const specimen = {
   colors: `<div class="sp-colors">${['ink', 'raised', 'line', 'line-hover', 'dim', 'muted', 'light', 'white', 'mint'].map((c) => `<i style="background:${C[c]}"></i>`).join('')}</div>`,
   typography: '<div class="sp-type" data-tile-type><b>Aa</b><span>Aa</span></div>',
@@ -241,7 +243,7 @@ const home = `<section class="hero">
 <a class="hero-link" href="https://mint-v3.netlify.app/" target="_blank" rel="noopener">See the new Mint site${i('arrow-right')}</a>
 </section>
 <section class="sheet" id="foundations"><h2>Foundations<br><span>What everything is made of</span></h2><ul class="tiles">${[...groups[1][1], ...groups[2][1]].map((p) => tile(p, specimen[p.slug])).join('')}</ul></section>
-<section class="sheet" id="components"><h2>Components<br><span>${components.length} parts, ${components.filter((c) => c.live).length} taken from the new Mint site</span></h2><ul class="tiles">${components.map((c) => tile(f(c.slug), c.tile, c.tileLayout === 'stack' ? 'is-stack' : '')).join('')}</ul></section>
+<section class="sheet" id="components"><h2>Components<br><span>${components.length} parts, ${components.filter((c) => c.live).length} taken from the new Mint site</span></h2><ul class="tiles">${components.map((c) => tile(f(c.slug), c.slug === 'tooltip' ? tipTile : c.tile, c.tileLayout === 'stack' ? 'is-stack' : '')).join('')}</ul></section>
 <section class="sheet sheet-end"><h2>Made for agents<br><span>Every page has a Markdown twin</span></h2><p>Point Claude, Cursor or ChatGPT at one file and it will design with the same rules you do.</p>${codeBlock(`Read ${BASE}/design.md before you design or build anything for Mint.`, 'text', true)}</section>`;
 write('index.html', shell({ title: 'Vertex, Mint’s design system', desc: 'The colors, type, pixels and components behind mint.gg.', url: '/', body: home }));
 write('404.html', shell({ title: 'Page not found | Vertex', desc: 'This page does not exist.', url: '/404', body: '<header class="head"><h1>Page not found<br><span>It may have been renamed.</span></h1><p class="links"><a class="btn btn-primary" href="/">Go to the introduction</a></p></header>' }));
